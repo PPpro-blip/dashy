@@ -1,0 +1,12 @@
+
+> dashy-core@0.1.0 dev
+> next dev
+
+▲ Next.js 16.2.12 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://10.2.55.162:3000
+✓ Ready in 319ms
+
+ GET / 307 in 1956ms (next.js: 1826ms, application-code: 130ms)
+ GET /login 200 in 373ms (next.js: 323ms, application-code: 50ms)
+ GET /chat 200 in 543ms (next.js: 453ms, application-code: 90ms)
