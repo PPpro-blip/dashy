@@ -5,6 +5,7 @@ export interface SendMessageOptions {
   message: string;
   thinking?: boolean;
   memoryLimit?: number;
+  signal?: AbortSignal;
 }
 
 /**
@@ -32,6 +33,7 @@ export async function sendMessageToWorker(
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal: opts.signal,
   });
 
   const data = (await res.json()) as FlowStateResponse;

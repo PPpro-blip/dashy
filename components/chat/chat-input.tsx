@@ -61,7 +61,7 @@ export function ChatInput({
   };
 
   return (
-    <div className="border-t border-white/[0.06] bg-card/30 p-4 backdrop-blur-xl">
+    <div className="border-t border-white/[0.08] bg-[#0d1020]/70 p-4 backdrop-blur-2xl">
       {/* Attachments */}
       {attachments.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
@@ -115,7 +115,7 @@ export function ChatInput({
       )}
 
       <form onSubmit={handleSubmit} className="flex items-end gap-2">
-        <div className="flex flex-1 items-end rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2 transition-colors focus-within:border-cyan-500/40">
+        <div className="flex flex-1 items-end rounded-2xl border border-white/[0.1] bg-white/[0.045] px-3 py-2.5 shadow-inner shadow-black/10 transition-colors focus-within:border-cyan-400/60 focus-within:ring-4 focus-within:ring-cyan-400/10">
           <button
             type="button"
             onClick={() => fileRef.current?.click()}

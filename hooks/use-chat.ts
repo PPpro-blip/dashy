@@ -33,9 +33,12 @@ export function useChat() {
     setChats(storage.getChats());
   }, []);
 
-  const persist = useCallback((next: Chat[]) => {
-    setChats(next);
-    storage.setChats(next);
+  const persist = useCallback((updater: (previous: Chat[]) => Chat[]) => {
+    setChats((previous) => {
+      const next = updater(previous);
+      storage.setChats(next);
+      return next;
+    });
   }, []);
 
   const currentChat = chats.find((c) => c.id === currentChatId) ?? null;
@@ -48,13 +51,13 @@ export function useChat() {
       pinned: false,
       createdAt: Date.now(),
     };
-    persist([chat, ...chats]);
+    persist((previous) => [chat, ...previous]);
     setCurrentChatId(chat.id);
     setSources([]);
     setRetrievedMemories([]);
     setAgentSteps([]);
     return chat.id;
-  }, [chats, persist]);
+  }, [persist]);
 
   const selectChat = useCallback((id: string) => {
     setCurrentChatId(id);
@@ -65,24 +68,24 @@ export function useChat() {
 
   const deleteChat = useCallback(
     (id: string) => {
-      persist(chats.filter((c) => c.id !== id));
+      persist((previous) => previous.filter((c) => c.id !== id));
       if (currentChatId === id) setCurrentChatId(null);
     },
-    [chats, currentChatId, persist]
+    [currentChatId, persist]
   );
 
   const togglePin = useCallback(
     (id: string) => {
-      persist(
-        chats.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))
+      persist((previous) =>
+        previous.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))
       );
     },
-    [chats, persist]
+    [persist]
   );
 
   const updateMessage = useCallback(
     (chatId: string, messageId: string, patch: Partial<ChatMessage>) => {
-      setChats((prev) =>
+      persist((prev) =>
         prev.map((c) =>
           c.id === chatId
             ? {
@@ -152,6 +155,7 @@ export function useChat() {
 
       const controller = new AbortController();
       abortRef.current = controller;
+      const timeoutId = window.setTimeout(() => controller.abort(), 60_000);
 
       try {
         // Image generation path (SpeedGen)
@@ -159,6 +163,7 @@ export function useChat() {
         if (imagePrompt) {
           setThinking("planning");
           await delay(300);
+          if (controller.signal.aborted) return;
           const url = generateImageUrl(imagePrompt, "dash-allround");
           updateMessage(chatId, assistantMsg.id, {
             imageUrl: url,
@@ -166,10 +171,25 @@ export function useChat() {
             imageLoading: true,
           });
           await delay(800);
-          updateMessage(chatId, assistantMsg.id, {
-            imageLoading: false,
-            content: `Generated image: **${imagePrompt}**`,
-          });
+          if (controller.signal.aborted) return;
+          persist((previous) =>
+            previous.map((chat) =>
+              chat.id === chatId
+                ? {
+                    ...chat,
+                    messages: chat.messages.map((message) =>
+                      message.id === assistantMsg.id
+                        ? {
+                            ...message,
+                            imageLoading: false,
+                            content: `Generated image: **${imagePrompt}**`,
+                          }
+                        : message
+                    ),
+                  }
+                : chat
+            )
+          );
           setThinking(null);
           setIsResponding(false);
           return;
@@ -179,9 +199,11 @@ export function useChat() {
         // 🧠 Thinking...
         setThinking("planning");
         await delay(300);
+        if (controller.signal.aborted) return;
         // 📚 Searching Memory...
         setThinking("retrieving");
         await delay(300);
+        if (controller.signal.aborted) return;
         // ✨ Generating...
         setThinking("preparing");
 
@@ -190,6 +212,7 @@ export function useChat() {
           message: content,
           thinking: thinkingEnabled,
           memoryLimit: 5,
+          signal: controller.signal,
         });
 
         if (controller.signal.aborted) return;
@@ -225,7 +248,7 @@ export function useChat() {
         }
 
         // Persist the chat with the final message
-        setChats((prev) =>
+        persist((prev) =>
           prev.map((c) =>
             c.id === chatId
               ? {
@@ -235,25 +258,6 @@ export function useChat() {
                       ? { ...m, content: reply, modelUsed: modelLabel }
                       : m
                   ),
-                }
-              : c
-          )
-        );
-        storage.setChats(
-          chats.map((c) =>
-            c.id === chatId
-              ? {
-                  ...c,
-                  title:
-                    c.title === "New Chat" ? content.slice(0, 40) : c.title,
-                  messages: [
-                    ...c.messages.filter((m) => m.id !== assistantMsg.id),
-                    {
-                      ...assistantMsg,
-                      content: reply,
-                      modelUsed: modelLabel,
-                    },
-                  ],
                 }
               : c
           )
@@ -278,9 +282,14 @@ export function useChat() {
         }
         setThinking(null);
         setIsResponding(false);
+      } finally {
+        window.clearTimeout(timeoutId);
+        if (abortRef.current === controller) {
+          abortRef.current = null;
+        }
       }
     },
-    [chats, currentChatId, isResponding, newChat, updateMessage]
+    [currentChatId, isResponding, newChat, persist, updateMessage]
   );
 
   return {

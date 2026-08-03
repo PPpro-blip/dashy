@@ -7,7 +7,6 @@ import {
   FolderKanban,
   BookOpen,
   Brain,
-  Bot,
   Mic,
   Settings,
   Plus,
@@ -40,7 +39,7 @@ const NAV_ITEMS = [
   { href: "/app/projects", label: "Projects", icon: FolderKanban },
   { href: "/app/knowledge", label: "Knowledge", icon: BookOpen },
   { href: "/app/memory", label: "Memory", icon: Brain },
-  { href: "/app/agents", label: "Agents", icon: Bot },
+  { href: "/app/agents", label: "Agents", icon: Brain },
   { href: "/app/voice", label: "Voice", icon: Mic },
 ];
 
@@ -61,12 +60,12 @@ export function Sidebar({
   return (
     <aside
       className={cn(
-        "flex h-full flex-col border-r border-white/[0.06] bg-card/50 backdrop-blur-xl transition-all duration-300",
+        "flex h-full flex-col border-r border-white/[0.08] bg-[#0d1020]/85 backdrop-blur-2xl transition-all duration-300",
         collapsed ? "w-[68px]" : "w-[280px]"
       )}
     >
       {/* Header */}
-      <div className="flex h-14 items-center gap-2 px-4">
+      <div className="flex h-[72px] items-center gap-2 px-4">
         <Image
           src="/icon-96.png"
           alt="DashyCore"
@@ -76,7 +75,7 @@ export function Sidebar({
           priority
         />
         {!collapsed && (
-          <span className="text-sm font-semibold tracking-tight">DashyCore</span>
+          <span className="text-base font-semibold tracking-[-0.03em]">DashyCore</span>
         )}
         <Button
           variant="ghost"
@@ -120,7 +119,7 @@ export function Sidebar({
               key={item.href}
               href={item.href}
               className={cn(
-                "mb-1 flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+                "mb-1 flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
                 active
                   ? "bg-primary/10 text-primary"
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
@@ -155,8 +154,8 @@ export function Sidebar({
             </div>
           )}
 
-          <p className="mb-1 px-2 text-xs font-medium text-muted-foreground">
-            Recent
+          <p className="mb-1 px-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+            Recent chats
           </p>
           {recent.length === 0 && pinned.length === 0 ? (
             <div className="px-2 py-8 text-center">
@@ -228,7 +227,7 @@ function ChatItem({
     <button
       onClick={onClick}
       className={cn(
-        "mb-1 flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm transition-colors",
+        "mb-1 flex w-full items-center gap-2 rounded-xl px-2.5 py-2.5 text-left text-sm transition-colors",
         active
           ? "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-accent hover:text-foreground"

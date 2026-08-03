@@ -51,12 +51,12 @@ export function Topbar({
   const Icon = MODEL_ICONS[current.icon];
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-white/[0.06] bg-card/30 px-4 backdrop-blur-xl">
+    <header className="flex h-[72px] shrink-0 items-center gap-3 border-b border-white/[0.08] bg-[#0d1020]/55 px-5 backdrop-blur-2xl">
       {/* Breadcrumb */}
       <div className="flex min-w-0 items-center gap-2">
-        <span className="text-xs text-muted-foreground">{breadcrumb}</span>
+        <span className="text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground">{breadcrumb}</span>
         <ChevronDown className="h-3 w-3 rotate-[-90deg] text-muted-foreground/50" />
-        <h2 className="truncate text-sm font-medium">{title}</h2>
+        <h2 className="truncate text-base font-semibold tracking-tight">{title}</h2>
       </div>
 
       <div className="ml-auto flex items-center gap-2">
